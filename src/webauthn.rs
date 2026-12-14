@@ -73,8 +73,6 @@ where
     D: serde::Deserializer<'de>,
 {
     let s: &'de str = Deserialize::deserialize(deserializer)?;
-    // String::from(s) could panic and is not really infallibe.  It is removed in heapless 0.8.
-    #[allow(clippy::unnecessary_fallible_conversions)]
     match String::try_from(s) {
         Ok(string) => Ok(Some(string)),
         Err(_err) => {
