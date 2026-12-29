@@ -139,15 +139,17 @@ impl PublicKeyCredentialUserEntity {
 #[non_exhaustive]
 pub enum KnownPublicKeyCredentialParameters {
     ES256,
+    ES384,
     EdDSA,
 }
 
 impl KnownPublicKeyCredentialParameters {
-    pub const ALL: [Self; COUNT_KNOWN_ALGS] = [Self::ES256, Self::EdDSA];
+    pub const ALL: [Self; COUNT_KNOWN_ALGS] = [Self::ES256, Self::ES384, Self::EdDSA];
 
     pub fn alg(&self) -> i32 {
         match self {
             Self::ES256 => ES256,
+            Self::ES384 => ES384,
             Self::EdDSA => ED_DSA,
         }
     }
@@ -169,10 +171,12 @@ pub enum UnknownPKCredentialParam {
 
 /// ECDSA w/ SHA-256
 const ES256: i32 = -7;
+/// ECDSA P384 w/ SHA-384
+const ES384: i32 = -35;
 /// EdDSA
 const ED_DSA: i32 = -8;
 
-pub const COUNT_KNOWN_ALGS: usize = 2;
+pub const COUNT_KNOWN_ALGS: usize = 3;
 
 impl TryFrom<PublicKeyCredentialParameters> for KnownPublicKeyCredentialParameters {
     type Error = UnknownPKCredentialParam;
@@ -183,6 +187,7 @@ impl TryFrom<PublicKeyCredentialParameters> for KnownPublicKeyCredentialParamete
         } else {
             match value.alg {
                 ES256 => Ok(Self::ES256),
+                ES384 => Ok(Self::ES384),
                 ED_DSA => Ok(Self::EdDSA),
                 _ => Err(UnknownPKCredentialParam::UnknownAlg),
             }
@@ -359,5 +364,20 @@ mod tests {
             key_type: "test",
         };
         crate::test::assert_canonical_cbor(&cred_descriptor_ref);
+    }
+
+    #[test]
+    fn test_es384_cred_params() {
+        let params = PublicKeyCredentialParameters::public_key_with_alg(-35);
+
+        let known = KnownPublicKeyCredentialParameters::try_from(params).ok().unwrap();
+
+        assert_eq!(known, KnownPublicKeyCredentialParameters::ES384);
+        assert_eq!(known.alg(), -35);
+
+        let params = PublicKeyCredentialParameters::from(known);
+
+        assert_eq!(params.alg, -35);
+        assert_eq!(params.key_type.as_str(), "public-key");
     }
 }

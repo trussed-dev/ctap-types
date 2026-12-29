@@ -1,7 +1,7 @@
 pub const AUTHENTICATOR_DATA_LENGTH: usize = 676;
 // pub const AUTHENTICATOR_DATA_LENGTH_BYTES: usize = 512;
 
-pub const ASN1_SIGNATURE_LENGTH: usize = 77;
+pub const ASN1_SIGNATURE_LENGTH: usize = 104;
 // pub const ASN1_SIGNATURE_LENGTH_BYTES: usize = 72;
 
 pub const COSE_KEY_LENGTH: usize = 256;
